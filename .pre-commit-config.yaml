@@ -1,0 +1,60 @@
+minimum_pre_commit_version: "3.2.0"
+default_install_hook_types: [pre-commit, pre-merge-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+      # Changes reach the default branch through branches and review. CI skips this,
+      # and SKIP=no-commit-to-branch allows a deliberate commit there.
+      - id: no-commit-to-branch
+        args: [--branch, "main"]
+        stages: [pre-commit, pre-merge-commit]
+      - id: check-json
+      - id: check-yaml
+      - id: check-toml
+      - id: check-case-conflict
+      - id: check-added-large-files
+        args: [--maxkb=10240, --enforce-all]
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8  # frozen: v4.5.0
+    hooks:
+      # Commit messages use the Conventional Commit types.
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+        entry: python3 .repo/check-secrets.py
+        types: [file]
+        pass_filenames: true
+        require_serial: true
+
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker
+    rev: 0adfdb012938ada0cf563a40f2fceaf9466290ca  # frozen: v4.0.2
+    hooks:
+      - id: editorconfig-checker
+        types: [text]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: 745eface02aef23e168a8afb6b5737818efbea95  # frozen: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: df5a947a3af0dba56640e644c6b9316184749168  # frozen: v0.3.4
+    hooks:
+      - id: rumdl-check
+        stages: [manual]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # frozen: v1.7.12
+    hooks:
+      - id: actionlint
+        files: ^\.github/workflows/.*\.ya?ml$
